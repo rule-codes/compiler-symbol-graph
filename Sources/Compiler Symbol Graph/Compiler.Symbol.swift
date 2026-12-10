@@ -9,6 +9,9 @@ extension Compiler {
         public let declaration: String
         public let requirements: String
         public let location: String
+        public let signature: String
+        public let availability: String
+        public let spi: Bool
 
         public init(
             identifier: String,
@@ -17,7 +20,10 @@ extension Compiler {
             access: String = "public",
             declaration: String,
             requirements: String = "",
-            location: String = ""
+            location: String = "",
+            signature: String = "",
+            availability: String = "",
+            spi: Bool = false
         ) {
             self.identifier = identifier
             self.kind = kind
@@ -26,6 +32,9 @@ extension Compiler {
             self.declaration = declaration
             self.requirements = requirements
             self.location = location
+            self.signature = signature
+            self.availability = availability
+            self.spi = spi
         }
     }
 }

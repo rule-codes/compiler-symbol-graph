@@ -36,7 +36,10 @@ extension Compiler.Symbol.Graph {
                 access: Swift.String(entry["accessLevel"]),
                 declaration: (entry["declarationFragments"].array ?? []).map { Swift.String($0["spelling"]) }.joined(),
                 requirements: Self.requirements(entry["swiftExtension"]["constraints"]),
-                location: Swift.String(entry["location"]["uri"])
+                location: Swift.String(entry["location"]["uri"]),
+                signature: Compiler.Symbol.Signature(entry["declarationFragments"]).text,
+                availability: Self.availability(entry["availability"]),
+                spi: Swift.Bool(entry["spi"]) ?? false
             )
         }
         let relationships: [Compiler.Symbol.Relationship] = (graph["relationships"].array ?? []).map { entry in
@@ -51,6 +54,24 @@ extension Compiler.Symbol.Graph {
         self.init(module: module, symbols: symbols, relationships: relationships)
     }
 
+    static func availability(_ entries: JSON) -> Swift.String {
+        (entries.array ?? []).map { entry in
+            var text = Swift.String(entry["domain"])
+            if text.isEmpty { text = "*" }
+            for key in ["introduced", "deprecated", "obsoleted"] {
+                let version = entry[key]
+                guard Swift.Int(version["major"]) != nil else { continue }
+                let parts = ["major", "minor", "patch"].compactMap { Swift.Int(version[$0]) }.map { "\($0)" }
+                text += " \(key) \(parts.joined(separator: "."))"
+            }
+            if Swift.Bool(entry["isUnconditionallyDeprecated"]) == true { text += " deprecated" }
+            if Swift.Bool(entry["isUnconditionallyUnavailable"]) == true { text += " unavailable" }
+            let renamed = Swift.String(entry["renamed"])
+            if !renamed.isEmpty { text += " renamed \(renamed)" }
+            return text
+        }.sorted().joined(separator: "; ")
+    }
+
     static func requirements(_ constraints: JSON) -> Swift.String {
         (constraints.array ?? []).map { constraint in
             let lhs = Swift.String(constraint["lhs"])
@@ -63,6 +84,11 @@ extension Compiler.Symbol.Graph {
 extension Compiler.Symbol.Graph {
     public var declared: [Compiler.Symbol] {
         symbols.filter(\.isDeclared)
+    }
+
+    public func declared(in directory: Swift.String) -> [Compiler.Symbol] {
+        let prefix = "file://" + (directory.hasSuffix("/") ? directory : directory + "/")
+        return symbols.filter { $0.isDeclared && $0.location.hasPrefix(prefix) }
     }
 
     public func conformances(of symbol: Compiler.Symbol) -> [Compiler.Symbol.Conformance] {

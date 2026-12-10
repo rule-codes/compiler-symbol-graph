@@ -44,6 +44,14 @@ struct `Compiler.Symbol.Graph Tests` {
     }
 
     @Test
+    func `A module declares only the symbols of the files in its own directory`() throws {
+        let graph = try Compiler.Symbol.Graph(parsing: Array(Self.graph.utf8))
+        #expect(graph.declared(in: "/box/Sources/Box").map(\.name) == ["Box", "Box.map()"])
+        #expect(graph.declared(in: "/box/Sources/Box/").map(\.name) == ["Box", "Box.map()"])
+        #expect(graph.declared(in: "/box/Sources/Bo").isEmpty)
+    }
+
+    @Test
     func `A conformance names its protocol and its requirements`() throws {
         let graph = try Compiler.Symbol.Graph(parsing: Array(Self.graph.utf8))
         let conformances = graph.conformances(of: graph.declared[0])
@@ -56,5 +64,46 @@ struct `Compiler.Symbol.Graph Tests` {
         #expect(throws: Compiler.Symbol.Graph.Error.module) {
             try Compiler.Symbol.Graph(parsing: Array(#"{"symbols": []}"#.utf8))
         }
+    }
+
+    static func symbol(_ fragments: String, more: String = "") -> String {
+        #"{"module": {"name": "Box"}, "symbols": [{"kind": {"identifier": "swift.func"}, "identifier": {"precise": "s:f"},"#
+            + #" "pathComponents": ["f()"], "accessLevel": "public"\#(more), "declarationFragments": [\#(fragments)]}]}"#
+    }
+
+    static func signature(_ fragments: String) throws -> String {
+        try Compiler.Symbol.Graph(parsing: Array(symbol(fragments).utf8)).symbols[0].signature
+    }
+
+    @Test
+    func `A signature is the same however a type is qualified and a parameter is named inside`() throws {
+        let error = #"{"kind": "typeIdentifier", "spelling": "Error", "preciseIdentifier": "s:s5ErrorP"}"#
+        let outer = #"{"kind": "typeIdentifier", "spelling": "Outer", "preciseIdentifier": "s:3Box5OuterV"}"#
+        let dot = #"{"kind": "text", "spelling": "."}"#
+        let bare = try Self.signature(
+            #"{"kind": "keyword", "spelling": "func"}, {"kind": "text", "spelling": " f("}, {"kind": "externalParam", "spelling": "_"},"#
+                + #" {"kind": "text", "spelling": " "}, {"kind": "internalParam", "spelling": "value"},"#
+                + #" {"kind": "text", "spelling": ": any "}, \#(error), {"kind": "text", "spelling": ")"}"#
+        )
+        let qualified = try Self.signature(
+            #"{"kind": "keyword", "spelling": "func"}, {"kind": "text", "spelling": " f("}, {"kind": "externalParam", "spelling": "_"},"#
+                + #" {"kind": "text", "spelling": ": "}, {"kind": "keyword", "spelling": "any"}, {"kind": "text", "spelling": " Swift"},"#
+                + #" \#(dot), \#(error), {"kind": "text", "spelling": ")"}"#
+        )
+        let nested = try Self.signature(#"{"kind": "text", "spelling": "f(_: any "}, \#(outer), \#(dot), \#(error), {"kind": "text", "spelling": ")"}"#)
+        #expect(bare == "funcf(_:any<s:s5ErrorP>)")
+        #expect(qualified == bare)
+        #expect("func" + nested == bare)
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "f(_: Int...)"}"#) == "f(_:Int...)")
+    }
+
+    @Test
+    func `A symbol keeps its availability and whether it is SPI`() throws {
+        let more =
+            #", "spi": true, "availability": [{"domain": "macOS", "introduced": {"major": 12, "minor": 1}},"#
+            + #" {"isUnconditionallyDeprecated": true, "renamed": "g()"}]"#
+        let symbol = try Compiler.Symbol.Graph(parsing: Array(Self.symbol("", more: more).utf8)).symbols[0]
+        #expect(symbol.spi)
+        #expect(symbol.availability == "* deprecated renamed g(); macOS introduced 12.1")
     }
 }
