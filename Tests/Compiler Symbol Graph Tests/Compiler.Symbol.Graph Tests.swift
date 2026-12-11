@@ -9,6 +9,8 @@ struct `Compiler.Symbol.Graph Tests` {
          "symbols": [
           {"kind": {"identifier": "swift.struct"}, "identifier": {"precise": "s:3BoxAAV"}, "pathComponents": ["Box"],
            "accessLevel": "public", "location": {"uri": "file:///box/Sources/Box/Box.swift"},
+           "swiftGenerics": {"parameters": [{"name": "Value", "index": 0, "depth": 0}],
+                             "constraints": [{"kind": "conformance", "lhs": "Value", "rhs": "Sequence"}]},
            "declarationFragments": [{"kind": "keyword", "spelling": "struct"}, {"kind": "text", "spelling": " "},
                                     {"kind": "identifier", "spelling": "Box"}, {"kind": "text", "spelling": "<"},
                                     {"kind": "genericParameter", "spelling": "Value"}, {"kind": "text", "spelling": ">"}]},
@@ -40,7 +42,15 @@ struct `Compiler.Symbol.Graph Tests` {
         #expect(graph.declared.map(\.name) == ["Box", "Box.map()"])
         #expect(graph.declared[0].kind == "struct")
         #expect(graph.declared[0].declaration == "struct Box<Value>")
-        #expect(graph.declared[1].requirements == "Value: Equatable, Value.Element == Int")
+        #expect(graph.declared[1].requirements == ["Value: Equatable", "Value.Element == Int"])
+    }
+
+    @Test
+    func `A type keeps its generic constraints apart from an extension's requirements`() throws {
+        let graph = try Compiler.Symbol.Graph(parsing: Array(Self.graph.utf8))
+        #expect(graph.declared[0].constraints == ["Value: Sequence"])
+        #expect(graph.declared[0].requirements.isEmpty)
+        #expect(graph.declared[1].constraints.isEmpty)
     }
 
     @Test

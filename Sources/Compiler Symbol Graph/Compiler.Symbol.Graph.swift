@@ -35,7 +35,8 @@ extension Compiler.Symbol.Graph {
                 components: (entry["pathComponents"].array ?? []).map { Swift.String($0) },
                 access: Swift.String(entry["accessLevel"]),
                 declaration: (entry["declarationFragments"].array ?? []).map { Swift.String($0["spelling"]) }.joined(),
-                requirements: Self.requirements(entry["swiftExtension"]["constraints"]),
+                requirements: Self.constraints(entry["swiftExtension"]["constraints"]),
+                constraints: Self.constraints(entry["swiftGenerics"]["constraints"]),
                 location: Swift.String(entry["location"]["uri"]),
                 signature: Compiler.Symbol.Signature(entry["declarationFragments"]).text,
                 availability: Self.availability(entry["availability"]),
@@ -48,7 +49,7 @@ extension Compiler.Symbol.Graph {
                 source: Swift.String(entry["source"]),
                 target: Swift.String(entry["target"]),
                 fallback: Swift.String(entry["targetFallback"]),
-                requirements: Self.requirements(entry["swiftConstraints"])
+                requirements: Self.constraints(entry["swiftConstraints"]).joined(separator: ", ")
             )
         }
         self.init(module: module, symbols: symbols, relationships: relationships)
@@ -72,12 +73,12 @@ extension Compiler.Symbol.Graph {
         }.sorted().joined(separator: "; ")
     }
 
-    static func requirements(_ constraints: JSON) -> Swift.String {
+    static func constraints(_ constraints: JSON) -> [Swift.String] {
         (constraints.array ?? []).map { constraint in
             let lhs = Swift.String(constraint["lhs"])
             let rhs = Swift.String(constraint["rhs"])
             return Swift.String(constraint["kind"]) == "sameType" ? lhs + " == " + rhs : lhs + ": " + rhs
-        }.joined(separator: ", ")
+        }
     }
 }
 

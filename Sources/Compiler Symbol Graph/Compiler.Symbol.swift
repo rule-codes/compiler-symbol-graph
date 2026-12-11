@@ -7,7 +7,8 @@ extension Compiler {
         public let components: [String]
         public let access: String
         public let declaration: String
-        public let requirements: String
+        public let requirements: [String]
+        public let constraints: [String]
         public let location: String
         public let signature: String
         public let availability: String
@@ -19,7 +20,8 @@ extension Compiler {
             components: [String],
             access: String = "public",
             declaration: String,
-            requirements: String = "",
+            requirements: [String] = [],
+            constraints: [String] = [],
             location: String = "",
             signature: String = "",
             availability: String = "",
@@ -31,6 +33,7 @@ extension Compiler {
             self.access = access
             self.declaration = declaration
             self.requirements = requirements
+            self.constraints = constraints
             self.location = location
             self.signature = signature
             self.availability = availability
