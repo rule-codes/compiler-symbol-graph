@@ -2,7 +2,7 @@ public import Compiler
 import JSON
 
 extension Compiler.Symbol {
-    public struct Signature: Hashable, Sendable {
+    @frozen public struct Signature: Hashable, Sendable {
         public let text: String
 
         public init(text: String) {

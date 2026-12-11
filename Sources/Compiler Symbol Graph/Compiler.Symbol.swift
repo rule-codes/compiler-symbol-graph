@@ -1,7 +1,7 @@
 public import Compiler
 
 extension Compiler {
-    public struct Symbol: Hashable, Sendable {
+    @frozen public struct Symbol: Hashable, Sendable {
         public let identifier: String
         public let kind: String
         public let components: [String]

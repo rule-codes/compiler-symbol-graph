@@ -2,7 +2,7 @@ public import Compiler
 import JSON
 
 extension Compiler.Symbol {
-    public struct Graph: Hashable, Sendable {
+    @frozen public struct Graph: Hashable, Sendable {
         public let module: String
         public let symbols: [Compiler.Symbol]
         public let relationships: [Compiler.Symbol.Relationship]
