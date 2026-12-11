@@ -10,6 +10,7 @@ extension Compiler {
         public let requirements: [String]
         public let constraints: [String]
         public let location: String
+        public let line: Int
         public let signature: String
         public let availability: String
         public let spi: Bool
@@ -23,6 +24,7 @@ extension Compiler {
             requirements: [String] = [],
             constraints: [String] = [],
             location: String = "",
+            line: Int = 0,
             signature: String = "",
             availability: String = "",
             spi: Bool = false
@@ -35,6 +37,7 @@ extension Compiler {
             self.requirements = requirements
             self.constraints = constraints
             self.location = location
+            self.line = line
             self.signature = signature
             self.availability = availability
             self.spi = spi

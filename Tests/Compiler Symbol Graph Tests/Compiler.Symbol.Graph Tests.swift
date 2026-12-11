@@ -117,3 +117,14 @@ struct `Compiler.Symbol.Graph Tests` {
         #expect(symbol.availability == "* deprecated renamed g(); macOS introduced 12.1")
     }
 }
+
+extension `Compiler.Symbol.Graph Tests` {
+    @Test
+    func `A symbol keeps the line of its declaration, counted from one, and zero without a position`() throws {
+        let more = #", "location": {"uri": "file:///box/Sources/Box/Box.swift", "position": {"line": 6, "character": 31}}"#
+        let placed = try Compiler.Symbol.Graph(parsing: Array(Self.symbol("", more: more).utf8)).symbols[0]
+        #expect(placed.line == 7)
+        let graph = try Compiler.Symbol.Graph(parsing: Array(Self.graph.utf8))
+        #expect(graph.declared[0].line == 0)
+    }
+}
