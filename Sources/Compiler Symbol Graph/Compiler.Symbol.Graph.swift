@@ -94,12 +94,14 @@ extension Compiler.Symbol.Graph {
     }
 
     public func conformances(of symbol: Compiler.Symbol) -> [Compiler.Symbol.Conformance] {
-        let names = Swift.Dictionary(symbols.map { ($0.identifier, $0.name) }, uniquingKeysWith: { first, _ in first })
-        return relationships.filter { $0.kind == "conformsTo" && $0.source == symbol.identifier }.map { relationship in
-            Compiler.Symbol.Conformance(
-                protocol: relationship.fallback.isEmpty ? names[relationship.target] ?? relationship.target : relationship.fallback,
-                requirements: relationship.requirements
-            )
+        var conformances: [Compiler.Symbol.Conformance] = []
+        for relationship in relationships where relationship.kind == "conformsTo" && relationship.source == symbol.identifier {
+            var name = relationship.fallback
+            if name.isEmpty {
+                name = symbols.first { $0.identifier == relationship.target }?.name ?? relationship.target
+            }
+            conformances.append(Compiler.Symbol.Conformance(protocol: name, requirements: relationship.requirements))
         }
+        return conformances
     }
 }

@@ -48,7 +48,16 @@ extension Compiler {
 extension Compiler.Symbol {
     public var name: String { components.joined(separator: ".") }
 
-    public var isSynthesized: Bool { identifier.contains("::SYNTHESIZED::") }
+    public var isSynthesized: Bool {
+        let marker = "::SYNTHESIZED::".utf8
+        let bytes = identifier.utf8
+        var start = bytes.startIndex
+        while start != bytes.endIndex {
+            if bytes[start...].starts(with: marker) { return true }
+            bytes.formIndex(after: &start)
+        }
+        return false
+    }
 
     public var isDeclared: Bool { !location.isEmpty && !isSynthesized }
 }
