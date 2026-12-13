@@ -1,6 +1,7 @@
 import Compiler
 import Compiler_Symbol_Graph
 import Testing
+import Text
 
 @Suite
 struct `Compiler.Symbol.Graph Tests` {

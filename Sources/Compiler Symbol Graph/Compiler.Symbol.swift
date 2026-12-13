@@ -1,4 +1,5 @@
 public import Compiler
+public import Text
 
 extension Compiler {
     @frozen public struct Symbol: Hashable, Sendable {
@@ -10,7 +11,7 @@ extension Compiler {
         public let requirements: [String]
         public let constraints: [String]
         public let location: String
-        public let line: Int
+        public let line: Text.Line.Number
         public let signature: String
         public let availability: String
         public let spi: Bool
@@ -24,7 +25,7 @@ extension Compiler {
             requirements: [String] = [],
             constraints: [String] = [],
             location: String = "",
-            line: Int = 0,
+            line: Text.Line.Number = 0,
             signature: String = "",
             availability: String = "",
             spi: Bool = false
