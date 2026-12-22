@@ -105,6 +105,11 @@ struct `Compiler.Symbol.Graph Tests` {
         #expect(bare == "funcf(_:any<s:s5ErrorP>)")
         #expect(qualified == bare)
         #expect("func" + nested == bare)
+        let underscored = try Self.signature(
+            #"{"kind": "text", "spelling": "f(_: "}, {"kind": "keyword", "spelling": "any"}, {"kind": "text", "spelling": " My_Lib2"},"#
+                + #" \#(dot), \#(error), {"kind": "text", "spelling": ")"}"#
+        )
+        #expect("func" + underscored == bare)
         #expect(try Self.signature(#"{"kind": "text", "spelling": "f(_: Int...)"}"#) == "f(_:Int...)")
     }
 
@@ -127,5 +132,32 @@ extension `Compiler.Symbol.Graph Tests` {
         #expect(placed.line == 7)
         let graph = try Compiler.Symbol.Graph(parsing: Array(Self.graph.utf8))
         #expect(graph.declared[0].line == 0)
+    }
+
+    @Test
+    func `What a document leaves out is empty`() throws {
+        #expect(try Compiler.Symbol.Graph(parsing: Array(#"{"module": {"name": "Box"}}"#.utf8)).symbols.isEmpty)
+        let bare = #"{"module": {"name": "Box"}, "symbols": [{"identifier": {"precise": "s:f"}}]}"#
+        let symbol = try Compiler.Symbol.Graph(parsing: Array(bare.utf8)).symbols[0]
+        #expect(symbol.components.isEmpty)
+        #expect(symbol.declaration.isEmpty)
+        #expect(symbol.signature.isEmpty)
+    }
+
+    @Test
+    func `A conformance names a protocol of this module by its first symbol, and one of no known module by its identifier`() throws {
+        let graph = try Compiler.Symbol.Graph(
+            parsing: Array(
+                #"""
+                {"module": {"name": "Box"},
+                 "symbols": [{"identifier": {"precise": "s:Box"}, "pathComponents": ["Box"]},
+                             {"identifier": {"precise": "s:Lid"}, "pathComponents": ["Lid"]},
+                             {"identifier": {"precise": "s:Lid"}, "pathComponents": ["Other"]}],
+                 "relationships": [{"kind": "conformsTo", "source": "s:Box", "target": "s:Lid"},
+                                   {"kind": "conformsTo", "source": "s:Box", "target": "s:Unknown"}]}
+                """#.utf8
+            )
+        )
+        #expect(graph.conformances(of: graph.symbols[0]).map(\.protocol) == ["Lid", "s:Unknown"])
     }
 }
