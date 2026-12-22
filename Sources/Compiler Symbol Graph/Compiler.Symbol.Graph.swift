@@ -98,7 +98,7 @@ extension Compiler.Symbol.Graph {
 
     public func conformances(of symbol: Compiler.Symbol) -> [Compiler.Symbol.Conformance] {
         var conformances: [Compiler.Symbol.Conformance] = []
-        let names = Dictionary(symbols.map { ($0.identifier, $0.name) }, uniquingKeysWith: { first, _ in first })
+        lazy var names = Dictionary(symbols.lazy.map { ($0.identifier, $0.name) }, uniquingKeysWith: { first, _ in first })
         for relationship in relationships where relationship.kind == "conformsTo" && relationship.source == symbol.identifier {
             var name = relationship.fallback
             if name.isEmpty {
