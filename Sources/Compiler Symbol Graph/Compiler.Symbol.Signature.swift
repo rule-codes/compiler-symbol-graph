@@ -19,7 +19,7 @@ extension Compiler.Symbol.Signature {
             let kind = Swift.String(fragment["kind"])
             let identifier = Swift.String(fragment["preciseIdentifier"])
             if kind == "internalParam" { continue }
-            guard kind == "typeIdentifier", !identifier.isEmpty else {
+            guard kind == "typeIdentifier", !identifier.isEmpty, !identifier.hasSuffix("mfp") else {
                 let text = Swift.String(Swift.String(fragment["spelling"]).filter { !$0.isWhitespace })
                 if !text.isEmpty { pieces.append(.text(text)) }
                 continue

@@ -114,6 +114,15 @@ struct `Compiler.Symbol.Graph Tests` {
     }
 
     @Test
+    func `A generic parameter is the same whichever context its identifier names`() throws {
+        let outer = #"{"kind": "typeIdentifier", "spelling": "Wrapped", "preciseIdentifier": "s:3Box5OuterV7Wrappedxmfp"}"#
+        let inner = #"{"kind": "typeIdentifier", "spelling": "Wrapped", "preciseIdentifier": "s:3Box5OuterV5InnerV7Wrappedxmfp"}"#
+        let other = #"{"kind": "typeIdentifier", "spelling": "Value", "preciseIdentifier": "s:3Box5OuterV5Valuexmfp"}"#
+        #expect(try Self.signature(outer) == Self.signature(inner))
+        #expect(try Self.signature(outer) != Self.signature(other))
+    }
+
+    @Test
     func `A symbol keeps its availability and whether it is SPI`() throws {
         let more =
             #", "spi": true, "availability": [{"domain": "macOS", "introduced": {"major": 12, "minor": 1}},"#
