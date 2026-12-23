@@ -15,12 +15,19 @@ extension Compiler.Symbol.Signature {
 
     init(_ fragments: JSON) {
         var pieces: [Piece] = []
+        var declared: [Swift.String: Swift.Int] = [:]
         for fragment in fragments.array ?? [] {
             let kind = Swift.String(fragment["kind"])
             let identifier = Swift.String(fragment["preciseIdentifier"])
             if kind == "internalParam" { continue }
+            let spelling = Swift.String(fragment["spelling"])
+            if kind == "genericParameter", declared[spelling] == nil { declared[spelling] = declared.count }
+            if kind == "genericParameter" || identifier.hasSuffix("mfp"), let place = declared[spelling] {
+                pieces.append(.text("#\(place)"))
+                continue
+            }
             guard kind == "typeIdentifier", !identifier.isEmpty, !identifier.hasSuffix("mfp") else {
-                let text = Swift.String(Swift.String(fragment["spelling"]).filter { !$0.isWhitespace })
+                let text = Swift.String(spelling.filter { !$0.isWhitespace })
                 if !text.isEmpty { pieces.append(.text(text)) }
                 continue
             }

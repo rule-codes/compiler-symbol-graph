@@ -123,6 +123,16 @@ struct `Compiler.Symbol.Graph Tests` {
     }
 
     @Test
+    func `A generic parameter the declaration introduces is compared by its place, not its name`() throws {
+        func declaration(_ name: String) -> String {
+            #"{"kind": "text", "spelling": "f<"}, {"kind": "genericParameter", "spelling": "\#(name)"}, {"kind": "text", "spelling": ">(_: "},"#
+                + #" {"kind": "typeIdentifier", "spelling": "\#(name)", "preciseIdentifier": "s:1fxmfp"}, {"kind": "text", "spelling": ")"}"#
+        }
+        #expect(try Self.signature(declaration("Failure")) == Self.signature(declaration("NewFailure")))
+        #expect(try Self.signature(declaration("Failure")) == "f<#0>(_:#0)")
+    }
+
+    @Test
     func `A symbol keeps its availability and whether it is SPI`() throws {
         let more =
             #", "spi": true, "availability": [{"domain": "macOS", "introduced": {"major": 12, "minor": 1}},"#
