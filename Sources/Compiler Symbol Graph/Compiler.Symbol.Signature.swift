@@ -22,7 +22,8 @@ extension Compiler.Symbol.Signature {
             if kind == "internalParam" { continue }
             let spelling = Swift.String(fragment["spelling"])
             if kind == "genericParameter", declared[spelling] == nil { declared[spelling] = declared.count }
-            if kind == "genericParameter" || identifier.hasSuffix("mfp"), let place = declared[spelling] {
+            let refers = kind == "typeIdentifier" && (identifier.isEmpty || identifier.hasSuffix("mfp"))
+            if kind == "genericParameter" || refers, let place = declared[spelling] {
                 pieces.append(.text("#\(place)"))
                 continue
             }

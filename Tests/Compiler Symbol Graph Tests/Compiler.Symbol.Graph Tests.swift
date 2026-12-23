@@ -126,10 +126,11 @@ struct `Compiler.Symbol.Graph Tests` {
     func `A generic parameter the declaration introduces is compared by its place, not its name`() throws {
         func declaration(_ name: String) -> String {
             #"{"kind": "text", "spelling": "f<"}, {"kind": "genericParameter", "spelling": "\#(name)"}, {"kind": "text", "spelling": ">(_: "},"#
-                + #" {"kind": "typeIdentifier", "spelling": "\#(name)", "preciseIdentifier": "s:1fxmfp"}, {"kind": "text", "spelling": ")"}"#
+                + #" {"kind": "typeIdentifier", "spelling": "\#(name)", "preciseIdentifier": "s:1fxmfp"}, {"kind": "text", "spelling": ") where "},"#
+                + #" {"kind": "typeIdentifier", "spelling": "\#(name)"}"#
         }
         #expect(try Self.signature(declaration("Failure")) == Self.signature(declaration("NewFailure")))
-        #expect(try Self.signature(declaration("Failure")) == "f<#0>(_:#0)")
+        #expect(try Self.signature(declaration("Failure")) == "f<#0>(_:#0)where#0")
     }
 
     @Test
