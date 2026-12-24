@@ -1,48 +1,22 @@
 public import Compiler
+import Product_Macro
 public import Text
 
 extension Compiler {
+    @Memberwise
     @frozen public struct Symbol: Hashable, Sendable {
         public let identifier: String
         public let kind: String
         public let components: [String]
-        public let access: String
+        @Default("public") public let access: String
         public let declaration: String
-        public let requirements: [String]
-        public let constraints: [String]
-        public let location: String
-        public let line: Text.Line.Number
-        public let signature: String
-        public let availability: String
-        public let spi: Bool
-
-        public init(
-            identifier: String,
-            kind: String,
-            components: [String],
-            access: String = "public",
-            declaration: String,
-            requirements: [String] = [],
-            constraints: [String] = [],
-            location: String = "",
-            line: Text.Line.Number = 0,
-            signature: String = "",
-            availability: String = "",
-            spi: Bool = false
-        ) {
-            self.identifier = identifier
-            self.kind = kind
-            self.components = components
-            self.access = access
-            self.declaration = declaration
-            self.requirements = requirements
-            self.constraints = constraints
-            self.location = location
-            self.line = line
-            self.signature = signature
-            self.availability = availability
-            self.spi = spi
-        }
+        @Default([]) public let requirements: [String]
+        @Default([]) public let constraints: [String]
+        @Default("") public let location: String
+        @Default(0) public let line: Text.Line.Number
+        @Default("") public let signature: String
+        @Default("") public let availability: String
+        @Default(false) public let spi: Bool
     }
 }
 

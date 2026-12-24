@@ -18,6 +18,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -26,6 +27,7 @@ let package = Package(
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "Text", package: "text"),
+                .product(name: "Product Macro", package: "product"),
             ],
             path: "Sources/Compiler Symbol Graph"
         ),
