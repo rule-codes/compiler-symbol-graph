@@ -1,5 +1,6 @@
 public import Compiler
 import JSON
+public import Path
 import Text
 
 extension Compiler.Symbol {
@@ -89,10 +90,9 @@ extension Compiler.Symbol.Graph {
         symbols.filter(\.isDeclared)
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: The directory is the path part of the file URL a symbol graph writes as a symbol's location; it is compared as the text of that URL, not opened as a directory.
-    public func declared(in directory: Swift.String) -> [Compiler.Symbol] {
-        let prefix = "file://" + (directory.hasSuffix("/") ? directory : directory + "/")
+    public func declared(in directory: Path) -> [Compiler.Symbol] {
+        let text = Swift.String(directory)
+        let prefix = "file://" + (text.hasSuffix("/") ? text : text + "/")
         return symbols.filter { $0.isDeclared && $0.location.hasPrefix(prefix) }
     }
 

@@ -17,6 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
@@ -26,6 +27,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Product Macro", package: "product"),
             ],
@@ -36,6 +38,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Compiler Symbol Graph"),
                 .product(name: "Compiler", package: "compiler"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Text", package: "text"),
             ],
             path: "Tests/Compiler Symbol Graph Tests"
