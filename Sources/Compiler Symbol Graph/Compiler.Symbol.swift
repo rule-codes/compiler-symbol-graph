@@ -25,11 +25,10 @@ extension Compiler.Symbol {
 
     public var isSynthesized: Bool {
         let marker = "::SYNTHESIZED::".utf8
-        let bytes = identifier.utf8
-        var start = bytes.startIndex
-        while start != bytes.endIndex {
-            if bytes[start...].starts(with: marker) { return true }
-            bytes.formIndex(after: &start)
+        var rest = identifier.utf8[...]
+        while !rest.isEmpty {
+            if rest.starts(with: marker) { return true }
+            rest = rest.dropFirst()
         }
         return false
     }

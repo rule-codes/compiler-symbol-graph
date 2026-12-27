@@ -40,7 +40,7 @@ extension Compiler.Symbol.Graph {
                 requirements: Self.constraints(entry["swiftExtension"]["constraints"]),
                 constraints: Self.constraints(entry["swiftGenerics"]["constraints"]),
                 location: Swift.String(entry["location"]["uri"]),
-                line: Swift.Int(entry["location"]["position"]["line"]).flatMap { Text.Line.Number(exactly: $0 + 1) } ?? 0,
+                line: Swift.Int(entry["location"]["position"]["line"]).flatMap { $0 < .max ? Text.Line.Number(exactly: $0 + 1) : nil } ?? 0,
                 signature: Compiler.Symbol.Signature(entry["declarationFragments"]).text,
                 availability: Self.availability(entry["availability"]),
                 spi: Swift.Bool(entry["spi"]) ?? false

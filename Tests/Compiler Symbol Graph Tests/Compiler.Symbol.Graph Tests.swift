@@ -181,4 +181,77 @@ extension `Compiler.Symbol.Graph Tests` {
         )
         #expect(graph.conformances(of: graph.symbols[0]).map(\.protocol) == ["Lid", "s:Unknown"])
     }
+
+    static func line(_ number: String) throws -> Text.Line.Number {
+        let more = #", "location": {"uri": "file:///Box.swift", "position": {"line": \#(number), "character": 0}}"#
+        return try Compiler.Symbol.Graph(parsing: Array(symbol("", more: more).utf8)).symbols[0].line
+    }
+
+    @Test
+    func `A position no file can have gives no line`() throws {
+        #expect(try Self.line("9223372036854775807") == 0)
+        #expect(try Self.line("9223372036854775806") == 9_223_372_036_854_775_807)
+        #expect(try Self.line("-2") == 0)
+        #expect(try Self.line("0") == 1)
+    }
+
+    @Test
+    func `A document that is no JSON is refused`() {
+        let error = #expect(throws: Compiler.Symbol.Graph.Error.self) {
+            try Compiler.Symbol.Graph(parsing: Array("{".utf8))
+        }
+        guard case .json? = error else {
+            Issue.record("expected json, got \(String(describing: error))")
+            return
+        }
+    }
+
+    @Test
+    func `A symbol without an identifier is left out, and a kind keeps a name that is not Swift's`() throws {
+        let text =
+            #"{"module": {"name": "Box"}, "symbols": [{"pathComponents": ["Box"]},"#
+            + #" {"identifier": {"precise": "c:Lid"}, "kind": {"identifier": "c.struct"}, "accessLevel": "open"}]}"#
+        let symbols = try Compiler.Symbol.Graph(parsing: Array(text.utf8)).symbols
+        #expect(symbols.map(\.identifier) == ["c:Lid"])
+        #expect(symbols[0].kind == "c.struct")
+        #expect(symbols[0].access == "open")
+        #expect(!symbols[0].spi)
+    }
+
+    @Test
+    func `An availability names each version it has and whether the symbol is unavailable`() throws {
+        let more =
+            #", "availability": [{"domain": "iOS", "introduced": {"major": 13}, "deprecated": {"major": 14, "minor": 2, "patch": 1},"#
+            + #" "obsoleted": {"major": 15, "minor": 0}, "renamed": "g()"}, {"domain": "Linux", "isUnconditionallyUnavailable": true}]"#
+        let symbol = try Compiler.Symbol.Graph(parsing: Array(Self.symbol("", more: more).utf8)).symbols[0]
+        #expect(symbol.availability == "Linux unavailable; iOS introduced 13 deprecated 14.2.1 obsoleted 15.0 renamed g()")
+    }
+
+    @Test
+    func `A signature leaves out an owner a type names, and keeps what stands before it`() throws {
+        let type = #"{"kind": "typeIdentifier", "spelling": "Error", "preciseIdentifier": "s:s5ErrorP"}"#
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "(Outer.Inner."}, \#(type)"#) == "(<s:s5ErrorP>")
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "Outer"}, {"kind": "text", "spelling": "."}, \#(type)"#) == "<s:s5ErrorP>")
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "(Outer"}, {"kind": "text", "spelling": "."}, \#(type)"#) == "(<s:s5ErrorP>")
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "."}, \#(type)"#) == "<s:s5ErrorP>")
+        #expect(try Self.signature(#"{"kind": "text", "spelling": "Int..."}, \#(type)"#) == "Int...<s:s5ErrorP>")
+    }
+
+    @Test
+    func `A synthesized symbol is not declared, wherever its identifier holds the mark`() {
+        func declared(_ identifier: String, at location: String = "file:///Box.swift") -> Bool {
+            Compiler.Symbol(identifier: identifier, kind: "func", components: [], declaration: "", location: location).isDeclared
+        }
+        #expect(declared("s:f"))
+        #expect(!declared("s:f", at: ""))
+        #expect(!declared("::SYNTHESIZED::"))
+        #expect(!declared("s:f::SYNTHESIZED::s:Box"))
+        #expect(declared("s:f::SYNTHESIZED:"))
+    }
+
+    @Test
+    func `A conformance without requirements is its protocol's name alone`() {
+        #expect(Compiler.Symbol.Conformance(protocol: "Lid").description == "Lid")
+        #expect(Compiler.Symbol.Conformance(protocol: "Lid", requirements: "Value: Lid").description == "Lid where Value: Lid")
+    }
 }
