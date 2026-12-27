@@ -91,9 +91,18 @@ extension Compiler.Symbol.Graph {
     }
 
     public func declared(in directory: Path) -> [Compiler.Symbol] {
-        let text = Swift.String(directory)
-        let prefix = "file://" + (text.hasSuffix("/") ? text : text + "/")
-        return symbols.filter { $0.isDeclared && $0.location.hasPrefix(prefix) }
+        let text = directory.portable
+        let prefix = text.hasSuffix("/") ? text : text + "/"
+        return symbols.filter { $0.isDeclared && Self.file($0.location)?.hasPrefix(prefix) == true }
+    }
+
+    static func file(_ location: Swift.String) -> Swift.String? {
+        guard location.hasPrefix("file://") else { return nil }
+        do throws(Path.Error) {
+            return try Path(validating: Swift.String(location.dropFirst(7))).portable
+        } catch {
+            return nil
+        }
     }
 
     public func conformances(of symbol: Compiler.Symbol) -> [Compiler.Symbol.Conformance] {
