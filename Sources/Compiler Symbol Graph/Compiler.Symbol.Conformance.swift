@@ -1,7 +1,7 @@
 public import Compiler
 
 extension Compiler.Symbol {
-    @frozen public struct Conformance: Hashable, Sendable {
+    @frozen public struct Conformance: Hashable {
         public let `protocol`: String
         public let requirements: String
 

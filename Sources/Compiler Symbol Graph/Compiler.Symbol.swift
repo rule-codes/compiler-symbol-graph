@@ -4,7 +4,7 @@ public import Text
 
 extension Compiler {
     @Memberwise
-    @frozen public struct Symbol: Hashable, Sendable {
+    @frozen public struct Symbol: Hashable {
         public let identifier: String
         public let kind: String
         public let components: [String]

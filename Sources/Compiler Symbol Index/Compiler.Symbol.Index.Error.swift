@@ -3,7 +3,7 @@
     public import Compiler_Symbol_Graph
 
     extension Compiler.Symbol.Index {
-        public enum Error: Swift.Error, Hashable, Sendable {
+        public enum Error: Swift.Error, Hashable {
             case signature
             case compressed
             case version(Swift.UInt64)

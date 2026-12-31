@@ -4,7 +4,7 @@ public import Path
 import Text
 
 extension Compiler.Symbol {
-    @frozen public struct Graph: Hashable, Sendable {
+    @frozen public struct Graph: Hashable {
         public let module: String
         public let symbols: [Compiler.Symbol]
         public let relationships: [Compiler.Symbol.Relationship]
