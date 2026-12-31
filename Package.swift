@@ -12,7 +12,14 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Compiler Symbol Graph", targets: ["Compiler Symbol Graph"])
+        .library(name: "Compiler Symbol Graph", targets: ["Compiler Symbol Graph"]),
+        .library(name: "Compiler Symbol Graph Usage", targets: ["Compiler Symbol Graph Usage"]),
+    ],
+    traits: [
+        .trait(
+            name: "Usage",
+            description: "Compiler Symbol Graph Usage: which public names of a symbol graph other source texts use, read with swift-syntax."
+        )
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
@@ -20,6 +27,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
         .target(
@@ -33,6 +41,16 @@ let package = Package(
             ],
             path: "Sources/Compiler Symbol Graph"
         ),
+        .target(
+            name: "Compiler Symbol Graph Usage",
+            dependencies: [
+                .target(name: "Compiler Symbol Graph"),
+                .product(name: "Compiler", package: "compiler", condition: .when(traits: ["Usage"])),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Usage"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Usage"])),
+            ],
+            path: "Sources/Compiler Symbol Graph Usage"
+        ),
         .testTarget(
             name: "Compiler Symbol Graph Tests",
             dependencies: [
@@ -42,6 +60,15 @@ let package = Package(
                 .product(name: "Text", package: "text"),
             ],
             path: "Tests/Compiler Symbol Graph Tests"
+        ),
+        .testTarget(
+            name: "Compiler Symbol Graph Usage Tests",
+            dependencies: [
+                .target(name: "Compiler Symbol Graph Usage"),
+                .target(name: "Compiler Symbol Graph"),
+                .product(name: "Compiler", package: "compiler"),
+            ],
+            path: "Tests/Compiler Symbol Graph Usage Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
