@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "compiler-symbol-graph",
+    name: "compiler-symbol",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),

@@ -1,4 +1,4 @@
-# compiler-symbol-graph
+# compiler-symbol
 
 What a Swift module declares, read from the symbol graph the compiler writes
 
@@ -8,8 +8,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Install
 
-- `.package(url: "https://github.com/rule-codes/compiler-symbol-graph", branch: "main")`
-- `.product(name: "Compiler Symbol Graph", package: "compiler-symbol-graph")`
+- `.package(url: "https://github.com/rule-codes/compiler-symbol", branch: "main")`
+- `.product(name: "Compiler Symbol Graph", package: "compiler-symbol")`
 
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
