@@ -105,13 +105,16 @@ extension Compiler.Symbol.Graph {
         }
     }
 
-    public func conformances(of symbol: Compiler.Symbol) -> [Compiler.Symbol.Conformance] {
+    public func conformances(of symbol: Compiler.Symbol, among graphs: [Compiler.Symbol.Graph] = []) -> [Compiler.Symbol.Conformance] {
         var conformances: [Compiler.Symbol.Conformance] = []
         lazy var names = Dictionary(symbols.lazy.map { ($0.identifier, $0.name) }, uniquingKeysWith: { first, _ in first })
         for relationship in relationships where relationship.kind == "conformsTo" && relationship.source == symbol.identifier {
             var name = relationship.fallback
             if name.isEmpty {
-                name = names[relationship.target] ?? relationship.target
+                name =
+                    names[relationship.target]
+                    ?? graphs.lazy.flatMap(\.symbols).first { $0.identifier == relationship.target }?.name
+                    ?? relationship.target
             }
             conformances.append(Compiler.Symbol.Conformance(protocol: name, requirements: relationship.requirements))
         }

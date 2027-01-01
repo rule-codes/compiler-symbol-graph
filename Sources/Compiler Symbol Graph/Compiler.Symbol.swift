@@ -34,4 +34,17 @@ extension Compiler.Symbol {
     }
 
     public var isDeclared: Bool { !location.isEmpty && !isSynthesized }
+
+    public var stated: String {
+        let words = declaration.split(whereSeparator: \.isWhitespace)
+        let clause = words.lastIndex(of: "where").map { words[words.index(after: $0)...].joined() }
+        let held = "," + (clause ?? "") + ","
+        var seen: Set<String> = []
+        let missing = requirements.filter { requirement in
+            let condition = requirement.filter { !$0.isWhitespace }
+            return seen.insert(condition).inserted && !held.contains("," + condition + ",")
+        }
+        guard !missing.isEmpty else { return declaration }
+        return declaration + (clause == nil ? " where " : ", ") + missing.joined(separator: ", ")
+    }
 }

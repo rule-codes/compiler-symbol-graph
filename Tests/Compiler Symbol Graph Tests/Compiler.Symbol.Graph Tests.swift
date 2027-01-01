@@ -72,6 +72,30 @@ struct `Compiler.Symbol.Graph Tests` {
     }
 
     @Test
+    func `A protocol of the same module is named from the graph that declares it`() {
+        let array = Compiler.Symbol(identifier: "s:e:Array", kind: "extension", components: ["Array"], declaration: "extension Array")
+        let coded = Compiler.Symbol(identifier: "s:3Box5CodedP", kind: "protocol", components: ["Box", "Coded"], declaration: "protocol Coded")
+        let extensions = Compiler.Symbol.Graph(
+            module: "Box",
+            symbols: [array],
+            relationships: [.init(kind: "conformsTo", source: "s:e:Array", target: "s:3Box5CodedP")]
+        )
+        let module = Compiler.Symbol.Graph(module: "Box", symbols: [coded], relationships: [])
+        #expect(extensions.conformances(of: array, among: [extensions, module]).map(\.description) == ["Box.Coded"])
+    }
+
+    @Test(arguments: [
+        ("extension Array where Element : Coded", ["Element: Coded"], "extension Array where Element : Coded"),
+        ("extension Array where Element : Coded", ["Element: Coded", "Element: Hashable"], "extension Array where Element : Coded, Element: Hashable"),
+        ("func map()", ["Value: Equatable"], "func map() where Value: Equatable"),
+        ("func map<T>(_: T) where T : Coded", ["Value == Int"], "func map<T>(_: T) where T : Coded, Value == Int"),
+    ])
+    func `A declaration states each condition once`(_ declaration: String, _ requirements: [String], _ stated: String) {
+        let symbol = Compiler.Symbol(identifier: "s:f", kind: "func", components: ["f"], declaration: declaration, requirements: requirements)
+        #expect(symbol.stated == stated)
+    }
+
+    @Test
     func `A document without a module is refused`() {
         #expect(throws: Compiler.Symbol.Graph.Error.module) {
             try Compiler.Symbol.Graph(parsing: Array(#"{"symbols": []}"#.utf8))
