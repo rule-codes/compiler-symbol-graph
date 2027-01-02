@@ -1,5 +1,5 @@
 import Compiler
-import Compiler_Symbol_Graph
+import Compiler_Symbol
 import Path
 import Testing
 import Text

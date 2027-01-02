@@ -1,6 +1,6 @@
 #if Usage
     public import Compiler
-    public import Compiler_Symbol_Graph
+    public import Compiler_Symbol
 
     extension Compiler.Symbol.Graph.Usage {
         public struct Name: Sendable, Hashable {

@@ -3,7 +3,7 @@
     import Product_Macro
     internal import LLVM_Bitcode_File_Format
     public import Compiler
-    public import Compiler_Symbol_Graph
+    public import Compiler_Symbol
 
     extension Compiler.Symbol.Index {
         @Memberwise
@@ -21,7 +21,7 @@
             guard let info = entries.first(where: { $0.block == 9 && $0.code == 1 }), info.values.count >= 13,
                 let buffer = entries.first(where: { $0.block == 12 && $0.code == 5 })?.blob
             else { throw .malformed }
-            let paths = entries.filter { $0.block == 12 && $0.code == 4 }.map(\.values)
+            let paths = entries.filter { $0.block == 12 && $0.code == 4 }.map({ $0.values })
 
             func path(_ number: Swift.UInt64) throws(Compiler.Symbol.Index.Error) -> Swift.String {
                 guard number > 0 else { return "" }

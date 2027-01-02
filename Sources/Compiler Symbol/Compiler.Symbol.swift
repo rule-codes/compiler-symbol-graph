@@ -36,7 +36,7 @@ extension Compiler.Symbol {
     public var isDeclared: Bool { !location.isEmpty && !isSynthesized }
 
     public var stated: String {
-        let words = declaration.split(whereSeparator: \.isWhitespace)
+        let words = declaration.split(whereSeparator: { $0.isWhitespace })
         let clause = words.lastIndex(of: "where").map { words[words.index(after: $0)...].joined() }
         let held = "," + (clause ?? "") + ","
         var seen: Set<String> = []

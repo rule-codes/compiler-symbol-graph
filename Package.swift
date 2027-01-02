@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Compiler Symbol Graph", targets: ["Compiler Symbol Graph"]),
+        .library(name: "Compiler Symbol", targets: ["Compiler Symbol"]),
         .library(name: "Compiler Symbol Graph Usage", targets: ["Compiler Symbol Graph Usage"]),
         .library(name: "Compiler Symbol Index", targets: ["Compiler Symbol Index"]),
     ],
@@ -37,7 +37,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Compiler Symbol Graph",
+            name: "Compiler Symbol",
             dependencies: [
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "JSON", package: "json"),
@@ -45,12 +45,12 @@ let package = Package(
                 .product(name: "Text", package: "text"),
                 .product(name: "Product Macro", package: "product"),
             ],
-            path: "Sources/Compiler Symbol Graph"
+            path: "Sources/Compiler Symbol"
         ),
         .target(
             name: "Compiler Symbol Graph Usage",
             dependencies: [
-                .target(name: "Compiler Symbol Graph"),
+                .target(name: "Compiler Symbol"),
                 .product(name: "Compiler", package: "compiler", condition: .when(traits: ["Usage"])),
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Usage"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Usage"])),
@@ -60,7 +60,7 @@ let package = Package(
         .target(
             name: "Compiler Symbol Index",
             dependencies: [
-                .target(name: "Compiler Symbol Graph"),
+                .target(name: "Compiler Symbol"),
                 .product(name: "Compiler", package: "compiler", condition: .when(traits: ["Index"])),
                 .product(name: "LLVM Bitcode File Format", package: "llvm-bitcode-file-format", condition: .when(traits: ["Index"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["Index"])),
@@ -73,7 +73,7 @@ let package = Package(
             name: "Compiler Symbol Index Tests",
             dependencies: [
                 .target(name: "Compiler Symbol Index"),
-                .target(name: "Compiler Symbol Graph"),
+                .target(name: "Compiler Symbol"),
                 .product(name: "Compiler", package: "compiler", condition: .when(traits: ["Index"])),
                 .product(name: "Text", package: "text", condition: .when(traits: ["Index"])),
                 .product(name: "LLVM Bitcode File Format", package: "llvm-bitcode-file-format", condition: .when(traits: ["Index"])),
@@ -86,20 +86,20 @@ let package = Package(
             path: "Tests/Compiler Symbol Index Tests"
         ),
         .testTarget(
-            name: "Compiler Symbol Graph Tests",
+            name: "Compiler Symbol Tests",
             dependencies: [
-                .target(name: "Compiler Symbol Graph"),
+                .target(name: "Compiler Symbol"),
                 .product(name: "Compiler", package: "compiler"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Text", package: "text"),
             ],
-            path: "Tests/Compiler Symbol Graph Tests"
+            path: "Tests/Compiler Symbol Tests"
         ),
         .testTarget(
             name: "Compiler Symbol Graph Usage Tests",
             dependencies: [
                 .target(name: "Compiler Symbol Graph Usage"),
-                .target(name: "Compiler Symbol Graph"),
+                .target(name: "Compiler Symbol"),
                 .product(name: "Compiler", package: "compiler"),
             ],
             path: "Tests/Compiler Symbol Graph Usage Tests"

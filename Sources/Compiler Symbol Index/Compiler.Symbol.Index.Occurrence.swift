@@ -1,6 +1,6 @@
 #if Index
     public import Compiler
-    public import Compiler_Symbol_Graph
+    public import Compiler_Symbol
     public import Text
 
     extension Compiler.Symbol.Index {

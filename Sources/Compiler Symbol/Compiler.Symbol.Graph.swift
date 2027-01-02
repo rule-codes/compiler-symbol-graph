@@ -87,7 +87,7 @@ extension Compiler.Symbol.Graph {
 
 extension Compiler.Symbol.Graph {
     public var declared: [Compiler.Symbol] {
-        symbols.filter(\.isDeclared)
+        symbols.filter({ $0.isDeclared })
     }
 
     public func declared(in directory: Path) -> [Compiler.Symbol] {
@@ -113,7 +113,7 @@ extension Compiler.Symbol.Graph {
             if name.isEmpty {
                 name =
                     names[relationship.target]
-                    ?? graphs.lazy.flatMap(\.symbols).first { $0.identifier == relationship.target }?.name
+                    ?? graphs.lazy.flatMap({ $0.symbols }).first { $0.identifier == relationship.target }?.name
                     ?? relationship.target
             }
             conformances.append(Compiler.Symbol.Conformance(protocol: name, requirements: relationship.requirements))

@@ -1,6 +1,6 @@
 #if Index
     import Compiler
-    import Compiler_Symbol_Graph
+    import Compiler_Symbol
     import Compiler_Symbol_Index
     import LLVM_Bitcode_File_Format
     import LLVM_Bitcode_File_Format_Test_Support

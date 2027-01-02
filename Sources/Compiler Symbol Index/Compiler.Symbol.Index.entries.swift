@@ -1,6 +1,6 @@
 #if Index
     internal import Compiler
-    internal import Compiler_Symbol_Graph
+    internal import Compiler_Symbol
     internal import LLVM_Bitcode_File_Format
 
     extension Compiler.Symbol.Index {

@@ -1,7 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Compiler
-    import Compiler_Symbol_Graph
+    import Compiler_Symbol
     import Testing
 
     extension Allocations {

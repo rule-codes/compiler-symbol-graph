@@ -2,7 +2,7 @@
     import Product_Macro
     internal import LLVM_Bitcode_File_Format
     public import Compiler
-    public import Compiler_Symbol_Graph
+    public import Compiler_Symbol
     internal import Text
 
     extension Compiler.Symbol.Index {
